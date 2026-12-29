@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { withBasePath } from '@/lib/utils/path';
+import { getStudioText } from '@/config/studio-text';
 
 interface StudioDirectEditorProps {
   file: Blob;
@@ -13,6 +14,7 @@ interface StudioDirectEditorProps {
 
 /** Hosts the existing direct editor while keeping Studio's document in memory. */
 export function StudioDirectEditor({ file, name, locale, onSave, onClose }: StudioDirectEditorProps) {
+  const ui = getStudioText(locale).directEditor;
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -29,30 +31,30 @@ export function StudioDirectEditor({ file, name, locale, onSave, onClose }: Stud
             { type: 'PDFCRAFT_LOAD_PDF', payload: { name, buffer } }, window.location.origin
           );
         } catch {
-          setError('Could not open the PDF in the editor.');
+          setError(ui.openFailed);
         }
       } else if (type === 'PDFCRAFT_LOADED_SUCCESS') {
         setReady(true);
       } else if (type === 'PDFCRAFT_LOAD_ERROR') {
-        setError(message || 'Could not open the PDF in the editor.');
+        setError(message || ui.openFailed);
       } else if (type === 'PDFCRAFT_SAVE_SUCCESS') {
         if (bytes === null) onSave(null);
         else if (bytes instanceof Uint8Array && bytes.byteLength > 0) {
           onSave(new Blob([new Uint8Array(bytes).buffer], { type: 'application/pdf' }));
-        } else setError('The editor did not return a valid PDF.');
+        } else setError(ui.invalidResult);
       } else if (type === 'PDFCRAFT_EXIT_EDITOR') {
         onClose();
       }
     };
     window.addEventListener('message', onMessage);
     return () => { cancelled = true; window.removeEventListener('message', onMessage); };
-  }, [file, name, onSave, onClose]);
+  }, [file, name, onSave, onClose, ui]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Direct PDF editor" className="fixed inset-0 z-[100] bg-background">
-      {error && <div role="alert" className="absolute z-10 m-4 rounded bg-red-100 p-3 text-red-900">{error} <button onClick={onClose}>Close</button></div>}
-      {!ready && !error && <div className="absolute inset-0 grid place-items-center pointer-events-none">Loading editor…</div>}
-      <iframe ref={iframeRef} title="Direct PDF editor" className="h-full w-full border-0" src={withBasePath(`/direct-pdf-editor/index.html?host=studio&lang=${encodeURIComponent(locale)}`)} />
+    <div role="dialog" aria-modal="true" aria-label={ui.title} className="fixed inset-0 z-[100] bg-background">
+      {error && <div role="alert" className="absolute z-10 m-4 rounded bg-red-100 p-3 text-red-900">{error} <button onClick={onClose}>{ui.close}</button></div>}
+      {!ready && !error && <div className="absolute inset-0 grid place-items-center pointer-events-none">{ui.loading}</div>}
+      <iframe ref={iframeRef} title={ui.title} className="h-full w-full border-0" src={withBasePath(`/direct-pdf-editor/index.html?host=studio&lang=${encodeURIComponent(locale)}`)} />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   Anchor,
   Sparkles,
 } from 'lucide-react';
+import { getStudioText } from '@/config/studio-text';
 
 interface SecurityToolOptionsProps {
   toolId: string;
@@ -28,7 +29,7 @@ export function SecurityToolOptions({
   locale = 'en',
 }: SecurityToolOptionsProps) {
   const validLocale = (locale as string) || 'en';
-  const isZh = validLocale.toLowerCase().startsWith('zh');
+  const ui = getStudioText(validLocale).security;
 
   switch (toolId) {
     case 'sanitize-pdf':
@@ -44,16 +45,16 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '安全深度脱敏项勾选' : 'Sanitization Scope'}
+              {ui.sanitizationScope}
             </label>
             <div className="space-y-2 text-xs">
               {[
-                { key: 'removeJavaScript', label: isZh ? '剔除所有可执行 JavaScript 脚本' : 'Remove JavaScript Scripts', val: removeJavaScript },
-                { key: 'removeAttachments', label: isZh ? '剥离嵌入的内嵌文件附件' : 'Remove Embedded Attachments', val: removeAttachments },
-                { key: 'removeLinks', label: isZh ? '清除所有外部跳转超链接' : 'Remove External Hyperlinks', val: removeLinks },
-                { key: 'flattenForms', label: isZh ? '展平交互式表单字段为静态文本' : 'Flatten Form Fields', val: flattenForms },
-                { key: 'removeMetadata', label: isZh ? '抹除隐藏的文档元数据与编辑历史' : 'Purge Metadata & History', val: removeMetadata },
-                { key: 'removeAnnotations', label: isZh ? '清除批注与隐藏图层' : 'Strip Annotations & Hidden OCG', val: removeAnnotations },
+                { key: 'removeJavaScript', label: ui.removeJavascriptScripts, val: removeJavaScript },
+                { key: 'removeAttachments', label: ui.removeEmbeddedAttachments, val: removeAttachments },
+                { key: 'removeLinks', label: ui.removeExternalHyperlinks, val: removeLinks },
+                { key: 'flattenForms', label: ui.flattenFormFields, val: flattenForms },
+                { key: 'removeMetadata', label: ui.purgeMetadataHistory, val: removeMetadata },
+                { key: 'removeAnnotations', label: ui.stripAnnotationsHiddenOcg, val: removeAnnotations },
               ].map((item) => (
                 <label key={item.key} className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer">
                   <span>{item.label}</span>
@@ -84,25 +85,25 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '搜索与永久遮盖 (脱敏)' : 'Search & Redact'}
+              {ui.searchRedact}
             </label>
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
-                {isZh ? '要遮盖的关键词 (逗号分隔)' : 'Keywords to Redact'}
+                {ui.keywordsToRedact}
               </label>
               <input
                 type="text"
                 value={searchTermsInput}
                 onChange={(e) => onChange('searchTermsInput', e.target.value)}
-                placeholder={isZh ? '例如: 绝密, 密码, 身份证号' : 'e.g. Secret, Password, SSN'}
+                placeholder={ui.eGSecretPasswordSsn}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-background"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs pt-1">
               {[
-                { key: 'caseSensitive', label: isZh ? '大小写敏感' : 'Match Case', val: caseSensitive },
-                { key: 'wholeWord', label: isZh ? '整词匹配' : 'Whole Word', val: wholeWord },
-                { key: 'useRegex', label: isZh ? '正则表达式' : 'Regex Mode', val: useRegex },
+                { key: 'caseSensitive', label: ui.matchCase, val: caseSensitive },
+                { key: 'wholeWord', label: ui.wholeWord, val: wholeWord },
+                { key: 'useRegex', label: ui.regexMode, val: useRegex },
               ].map((m) => (
                 <label key={m.key} className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -116,7 +117,7 @@ export function SecurityToolOptions({
               ))}
             </div>
             <div className="flex items-center justify-between text-xs pt-2">
-              <span>{isZh ? '遮盖色条颜色' : 'Redaction Color'}</span>
+              <span>{ui.redactionColor}</span>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -128,12 +129,12 @@ export function SecurityToolOptions({
               </div>
             </div>
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs text-muted-foreground">{isZh ? '覆盖印文字 (可选)' : 'Overlay Text (Optional)'}</label>
+              <label className="text-xs text-muted-foreground">{ui.overlayTextOptional}</label>
               <input
                 type="text"
                 value={replacementText}
                 onChange={(e) => onChange('replacementText', e.target.value)}
-                placeholder={isZh ? '留空为纯色遮挡，或填 [已脱敏]' : 'Leave blank or [REDACTED]'}
+                placeholder={ui.leaveBlankOrRedacted}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
               />
             </div>
@@ -152,13 +153,13 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '智能敏感隐私数据自动脱敏' : 'Smart Privacy Redactor'}
+              {ui.smartPrivacyRedactor}
             </label>
             <div className="space-y-2 text-xs">
               {[
-                { key: 'idRedact', label: isZh ? '居民身份证号 / 驾照编号' : 'National ID / SSN', val: idRedact },
-                { key: 'phoneRedact', label: isZh ? '11 位手机号码及固话' : 'Phone Numbers', val: phoneRedact },
-                { key: 'emailRedact', label: isZh ? '电子邮箱地址 (Email)' : 'Email Addresses', val: emailRedact },
+                { key: 'idRedact', label: ui.nationalIdSsn, val: idRedact },
+                { key: 'phoneRedact', label: ui.phoneNumbers, val: phoneRedact },
+                { key: 'emailRedact', label: ui.emailAddresses, val: emailRedact },
               ].map((item) => (
                 <label key={item.key} className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer">
                   <span>{item.label}</span>
@@ -172,12 +173,12 @@ export function SecurityToolOptions({
               ))}
             </div>
             <div className="space-y-1.5 pt-2">
-              <label className="text-xs text-muted-foreground">{isZh ? '追加自定义脱敏词' : 'Additional Keywords'}</label>
+              <label className="text-xs text-muted-foreground">{ui.additionalKeywords}</label>
               <input
                 type="text"
                 value={customKeywords}
                 onChange={(e) => onChange('customKeywords', e.target.value)}
-                placeholder={isZh ? '逗号分隔关键词' : 'Comma separated'}
+                placeholder={ui.commaSeparated}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
               />
             </div>
@@ -197,14 +198,14 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'PDF 权限细粒度配置' : 'Security Permissions'}
+              {ui.securityPermissions}
             </label>
             <div className="space-y-2 text-xs">
               {[
-                { key: 'allowPrinting', label: isZh ? '允许打印文档' : 'Allow Printing', val: allowPrinting },
-                { key: 'allowCopying', label: isZh ? '允许复制文本与图片' : 'Allow Copying Content', val: allowCopying },
-                { key: 'allowModifying', label: isZh ? '允许修改页面结构' : 'Allow Page Modifying', val: allowModifying },
-                { key: 'allowAnnotating', label: isZh ? '允许添加批注与图章' : 'Allow Annotating & Signing', val: allowAnnotating },
+                { key: 'allowPrinting', label: ui.allowPrinting, val: allowPrinting },
+                { key: 'allowCopying', label: ui.allowCopyingContent, val: allowCopying },
+                { key: 'allowModifying', label: ui.allowPageModifying, val: allowModifying },
+                { key: 'allowAnnotating', label: ui.allowAnnotatingSigning, val: allowAnnotating },
               ].map((p) => (
                 <label key={p.key} className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer">
                   <span>{p.label}</span>
@@ -218,12 +219,12 @@ export function SecurityToolOptions({
               ))}
             </div>
             <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-medium text-foreground">{isZh ? '所有者保护密码 (必须设置)' : 'Owner Master Password'}</label>
+              <label className="text-xs font-medium text-foreground">{ui.ownerMasterPassword}</label>
               <input
                 type="password"
                 value={ownerPassword}
                 onChange={(e) => onChange('ownerPassword', e.target.value)}
-                placeholder={isZh ? '用于锁定上述权限的密码' : 'Password to enforce permissions'}
+                placeholder={ui.passwordToEnforcePermissions}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-background"
               />
             </div>
@@ -233,7 +234,7 @@ export function SecurityToolOptions({
     }
 
     case 'digital-sign-pdf': {
-      const reason = options.reason || (isZh ? '我已仔细审核并签署此文档' : 'I have reviewed and approved');
+      const reason = options.reason || ui.iHaveReviewedAndApproved;
       const location = options.location || '';
       const contactInfo = options.contactInfo || '';
       const enableVisible = options.enableVisible ?? true;
@@ -243,11 +244,11 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '数字证书签署参数' : 'Digital Signature Parameters'}
+              {ui.digitalSignatureParameters}
             </label>
             <div className="space-y-2 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '签署缘由 (Reason)' : 'Sign Reason'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.signReason}</label>
                 <input
                   type="text"
                   value={reason}
@@ -256,17 +257,17 @@ export function SecurityToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '签署地点 (Location)' : 'Sign Location'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.signLocation}</label>
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => onChange('location', e.target.value)}
-                  placeholder={isZh ? '例如: 深圳 / 线上签署' : 'e.g. London / Online'}
+                  placeholder={ui.eGLondonOnline}
                   className="w-full px-3 py-1.5 rounded-lg border border-border bg-background"
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '签署人联系方式' : 'Contact Info'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.contactInfo}</label>
                 <input
                   type="text"
                   value={contactInfo}
@@ -276,7 +277,7 @@ export function SecurityToolOptions({
                 />
               </div>
               <div className="pt-2 flex items-center justify-between">
-                <span>{isZh ? '在页面生成可视化签名印戳' : 'Add Visible Signature Stamp'}</span>
+                <span>{ui.addVisibleSignatureStamp}</span>
                 <input
                   type="checkbox"
                   checked={enableVisible}
@@ -298,15 +299,15 @@ export function SecurityToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '电子火漆与证书加密' : 'Cert Cryptor & Wax Seal'}
+              {ui.certCryptorWaxSeal}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '火漆印章颜色' : 'Seal Color'}</label>
+              <label className="text-xs text-muted-foreground">{ui.sealColor}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'red', label: isZh ? '朱砂红' : 'Vermilion' },
-                  { id: 'gold', label: isZh ? '烫金色' : 'Gold' },
-                  { id: 'blue', label: isZh ? '青黛蓝' : 'Sapphire' },
+                  { id: 'red', label: ui.vermilion },
+                  { id: 'gold', label: ui.gold },
+                  { id: 'blue', label: ui.sapphire },
                 ].map((w) => (
                   <button
                     key={w.id}
@@ -324,15 +325,15 @@ export function SecurityToolOptions({
               </div>
             </div>
             <div className="space-y-1.5 pt-2">
-              <label className="text-xs text-muted-foreground">{isZh ? '印章加盖位置' : 'Seal Position'}</label>
+              <label className="text-xs text-muted-foreground">{ui.sealPosition}</label>
               <select
                 value={sealPos}
                 onChange={(e) => onChange('sealPos', e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-background"
               >
-                <option value="bottom-right">{isZh ? '右下角' : 'Bottom Right'}</option>
-                <option value="top-right">{isZh ? '右上角' : 'Top Right'}</option>
-                <option value="center">{isZh ? '页面中央' : 'Center'}</option>
+                <option value="bottom-right">{ui.bottomRight}</option>
+                <option value="top-right">{ui.topRight}</option>
+                <option value="center">{ui.center}</option>
               </select>
             </div>
           </div>
@@ -344,16 +345,16 @@ export function SecurityToolOptions({
       const pageNumber = options.pageNumber ?? 1;
       const anchorX = options.anchorX ?? 0.8;
       const anchorY = options.anchorY ?? 0.8;
-      const anchorLabel = options.anchorLabel || (isZh ? '签署人请在此处签名' : 'Sign Here');
+      const anchorLabel = options.anchorLabel || ui.signHere;
 
       return (
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '签名位置锚点提示框' : 'Signature Anchor Helper'}
+              {ui.signatureAnchorHelper}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-foreground font-medium">{isZh ? '锚点引导提示语' : 'Anchor Label'}</label>
+              <label className="text-xs text-foreground font-medium">{ui.anchorLabel}</label>
               <input
                 type="text"
                 value={anchorLabel}
@@ -363,7 +364,7 @@ export function SecurityToolOptions({
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs pt-1">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '目标页码' : 'Page'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.page}</label>
                 <input
                   type="number"
                   min="1"
@@ -374,7 +375,7 @@ export function SecurityToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '横向位置 X' : 'Anchor X'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.anchorX}</label>
                 <input
                   type="number"
                   step="0.05"
@@ -386,7 +387,7 @@ export function SecurityToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '纵向位置 Y' : 'Anchor Y'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.anchorY}</label>
                 <input
                   type="number"
                   step="0.05"

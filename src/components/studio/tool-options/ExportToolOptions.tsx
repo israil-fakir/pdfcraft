@@ -14,6 +14,7 @@ import {
   FileDown,
 } from 'lucide-react';
 import { getDefaultOcrLanguages } from '@/lib/pdf/processors/ocr';
+import { getStudioText } from '@/config/studio-text';
 
 interface ExportToolOptionsProps {
   toolId: string;
@@ -31,7 +32,7 @@ export function ExportToolOptions({
   locale = 'en',
 }: ExportToolOptionsProps) {
   const validLocale = (locale as string) || 'en';
-  const isZh = validLocale.toLowerCase().startsWith('zh');
+  const ui = getStudioText(validLocale).exportTools;
   const isJa = validLocale.toLowerCase().startsWith('ja');
 
   switch (toolId) {
@@ -44,11 +45,11 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '导出 Markdown 结构化选项' : 'Markdown Export Options'}
+              {ui.markdownExportOptions}
             </label>
             <div className="space-y-2 text-xs">
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '在各节标注页码来源注释' : 'Include Page Number Headers'}</span>
+                <span>{ui.includePageNumberHeaders}</span>
                 <input
                   type="checkbox"
                   checked={includePageNumbers}
@@ -57,7 +58,7 @@ export function ExportToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '忠实保留原文物理硬换行' : 'Preserve Physical Line Breaks'}</span>
+                <span>{ui.preservePhysicalLineBreaks}</span>
                 <input
                   type="checkbox"
                   checked={preserveLineBreaks}
@@ -67,12 +68,12 @@ export function ExportToolOptions({
               </label>
             </div>
             <div className="space-y-1.5 pt-2">
-              <label className="text-xs text-muted-foreground">{isZh ? '导出页码范围 (留空全本)' : 'Page Range'}</label>
+              <label className="text-xs text-muted-foreground">{ui.pageRange}</label>
               <input
                 type="text"
                 value={pageRange}
                 onChange={(e) => onChange('pageRange', e.target.value)}
-                placeholder={isZh ? '例如: 1-5, 8' : 'e.g. 1-5, 8'}
+                placeholder={ui.eG158}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
               />
             </div>
@@ -92,15 +93,15 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '导出 JSON 字段选择' : 'JSON Export Fields'}
+              {ui.jsonExportFields}
             </label>
             <div className="space-y-2 text-xs">
               {[
-                { key: 'includeText', label: isZh ? '包含各页完整文本块与坐标' : 'Full Page Text Blocks', val: includeText },
-                { key: 'includeMetadata', label: isZh ? '包含文档基础元数据 (Title/Author)' : 'Document Metadata', val: includeMetadata },
-                { key: 'includePageInfo', label: isZh ? '包含页面尺寸与方向 (Width/Height)' : 'Page Dimensions & Layout', val: includePageInfo },
-                { key: 'includeOutline', label: isZh ? '包含大纲层级与目录书签树' : 'Outline & Bookmark Tree', val: includeOutline },
-                { key: 'prettyPrint', label: isZh ? '缩进格式化美化输出 (2 空格)' : 'Pretty Print (Indented)', val: prettyPrint },
+                { key: 'includeText', label: ui.fullPageTextBlocks, val: includeText },
+                { key: 'includeMetadata', label: ui.documentMetadata, val: includeMetadata },
+                { key: 'includePageInfo', label: ui.pageDimensionsLayout, val: includePageInfo },
+                { key: 'includeOutline', label: ui.outlineBookmarkTree, val: includeOutline },
+                { key: 'prettyPrint', label: ui.prettyPrintIndented, val: prettyPrint },
               ].map((item) => (
                 <label key={item.key} className="flex items-center justify-between p-1.5 rounded hover:bg-muted/40 cursor-pointer">
                   <span>{item.label}</span>
@@ -127,15 +128,15 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '导出 TIFF 传真/印刷参数' : 'TIFF Export Settings'}
+              {ui.tiffExportSettings}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '色彩模式' : 'Color Mode'}</label>
+              <label className="text-xs text-muted-foreground">{ui.colorMode}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'color', label: isZh ? '全彩 RGB' : 'RGB Color' },
-                  { id: 'grayscale', label: isZh ? '灰度' : 'Grayscale' },
-                  { id: 'mono', label: isZh ? '黑白单色' : 'Monochrome' },
+                  { id: 'color', label: ui.rgbColor },
+                  { id: 'grayscale', label: ui.grayscale },
+                  { id: 'mono', label: ui.monochrome },
                 ].map((c) => (
                   <button
                     key={c.id}
@@ -154,27 +155,27 @@ export function ExportToolOptions({
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs pt-2">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '压缩算法' : 'Compression'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.compression}</label>
                 <select
                   value={compression}
                   onChange={(e) => onChange('compression', e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value="packbits">{isZh ? 'PackBits (兼容性佳)' : 'PackBits (Compatible)'}</option>
-                  <option value="lzw">{isZh ? 'LZW (无损高压)' : 'LZW (Lossless)'}</option>
-                  <option value="none">{isZh ? '无压缩 (RAW)' : 'No Compression (RAW)'}</option>
+                  <option value="packbits">{ui.packbitsCompatible}</option>
+                  <option value="lzw">{ui.lzwLossless}</option>
+                  <option value="none">{ui.noCompressionRaw}</option>
                 </select>
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '图像解析度 (DPI)' : 'Resolution'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.resolution}</label>
                 <select
                   value={dpi}
                   onChange={(e) => onChange('dpi', parseInt(e.target.value) || 150)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value={96}>{isZh ? '96 DPI (屏幕)' : '96 DPI (Screen)'}</option>
-                  <option value={150}>{isZh ? '150 DPI (普通)' : '150 DPI (Normal)'}</option>
-                  <option value={300}>{isZh ? '300 DPI (高清)' : '300 DPI (High-res)'}</option>
+                  <option value={96}>{ui.n96DpiScreen}</option>
+                  <option value={150}>{ui.n150DpiNormal}</option>
+                  <option value={300}>{ui.n300DpiHighRes}</option>
                 </select>
               </div>
             </div>
@@ -191,11 +192,11 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '导出矢量 SVG 选项' : 'Vector SVG Options'}
+              {ui.vectorSvgOptions}
             </label>
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span>{isZh ? '矢量渲染缩放倍率' : 'Scale Factor'}</span>
+                <span>{ui.scaleFactor}</span>
                 <span className="font-semibold text-primary">{scale}x</span>
               </div>
               <input
@@ -209,7 +210,7 @@ export function ExportToolOptions({
               />
             </div>
             <div className="space-y-1.5 pt-2">
-              <label className="text-xs text-muted-foreground">{isZh ? '页码范围 (留空全本)' : 'Page Range'}</label>
+              <label className="text-xs text-muted-foreground">{ui.pageRange2}</label>
               <input
                 type="text"
                 value={pageRange}
@@ -234,11 +235,11 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '导出漫画电子书 (CBZ)' : 'CBZ Comic Archive'}
+              {ui.cbzComicArchive}
             </label>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '漫画作品名' : 'Title'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.title}</label>
                 <input
                   type="text"
                   value={title}
@@ -247,7 +248,7 @@ export function ExportToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '系列/卷号' : 'Series'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.series}</label>
                 <input
                   type="text"
                   value={series}
@@ -258,26 +259,26 @@ export function ExportToolOptions({
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs pt-1">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '内嵌图片格式' : 'Image Format'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.imageFormat}</label>
                 <select
                   value={format}
                   onChange={(e) => onChange('format', e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value="jpg">{isZh ? 'JPG (高兼容)' : 'JPG (Standard)'}</option>
-                  <option value="webp">{isZh ? 'WebP (超轻量)' : 'WebP (Compact)'}</option>
-                  <option value="png">{isZh ? 'PNG (无损)' : 'PNG (Lossless)'}</option>
+                  <option value="jpg">{ui.jpgStandard}</option>
+                  <option value="webp">{ui.webpCompact}</option>
+                  <option value="png">{ui.pngLossless}</option>
                 </select>
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '日漫翻页方向' : 'Manga Reading Flow'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.mangaReadingFlow}</label>
                 <select
                   value={manga}
                   onChange={(e) => onChange('manga', e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value="No">{isZh ? '从左到右 (常规)' : 'Left to Right'}</option>
-                  <option value="Yes">{isZh ? '从右向左 (日漫标准)' : 'Right to Left (Manga)'}</option>
+                  <option value="No">{ui.leftToRight}</option>
+                  <option value="Yes">{ui.rightToLeftManga}</option>
                 </select>
               </div>
             </div>
@@ -293,15 +294,15 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '转换为 PowerPoint (PPTX) 参数' : 'PPTX Conversion Settings'}
+              {ui.pptxConversionSettings}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '幻灯片底图清晰度 (DPI)' : 'Slide Resolution (DPI)'}</label>
+              <label className="text-xs text-muted-foreground">{ui.slideResolutionDpi}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 96, label: '96 DPI', desc: isZh ? '小体积' : 'Compact' },
-                  { id: 150, label: '150 DPI', desc: isZh ? '推荐标准' : 'Standard' },
-                  { id: 300, label: '300 DPI', desc: isZh ? '高清演讲' : 'Ultra HD' },
+                  { id: 96, label: '96 DPI', desc: ui.compact },
+                  { id: 150, label: '150 DPI', desc: ui.standard },
+                  { id: 300, label: '300 DPI', desc: ui.ultraHd },
                 ].map((d) => (
                   <button
                     key={d.id}
@@ -332,11 +333,11 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '图片提取过滤规则' : 'Image Extraction Filter'}
+              {ui.imageExtractionFilter}
             </label>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '最小宽度 (px)' : 'Min Width (px)'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.minWidthPx}</label>
                 <input
                   type="number"
                   min="0"
@@ -347,7 +348,7 @@ export function ExportToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '最小高度 (px)' : 'Min Height (px)'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.minHeightPx}</label>
                 <input
                   type="number"
                   min="0"
@@ -359,7 +360,7 @@ export function ExportToolOptions({
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              {isZh ? '自动过滤网页图标、小点或装饰性微小底图。' : 'Filters out tiny icons and decorative fragments.'}
+              {ui.filtersOutTinyIconsAndDecorative}
             </p>
           </div>
         </div>
@@ -376,14 +377,14 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '表格提取参数' : 'Table Extraction Settings'}
+              {ui.tableExtractionSettings}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '导出表格格式' : 'Export Format'}</label>
+              <label className="text-xs text-muted-foreground">{ui.exportFormat}</label>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { id: 'xlsx', label: isZh ? 'Excel 工作簿 (.xlsx)' : 'Excel (.xlsx)' },
-                  { id: 'csv', label: isZh ? '通用 CSV 逗号分隔' : 'Standard CSV' },
+                  { id: 'xlsx', label: ui.excelXlsx },
+                  { id: 'csv', label: ui.standardCsv },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -402,7 +403,7 @@ export function ExportToolOptions({
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs pt-1">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '最小列数' : 'Min Columns'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.minColumns}</label>
                 <input
                   type="number"
                   min="1"
@@ -413,7 +414,7 @@ export function ExportToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '最小行数' : 'Min Rows'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.minRows}</label>
                 <input
                   type="number"
                   min="1"
@@ -439,10 +440,10 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '批注与笔记导出选项' : 'Annotation Exporter'}
+              {ui.annotationExporter}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '导出报告格式' : 'Report Format'}</label>
+              <label className="text-xs text-muted-foreground">{ui.reportFormat}</label>
               <div className="grid grid-cols-3 gap-2">
                 {['markdown', 'json', 'txt'].map((fmt) => (
                   <button
@@ -462,7 +463,7 @@ export function ExportToolOptions({
             </div>
             <div className="space-y-2 pt-2 text-xs">
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '包含高亮选中文本' : 'Include Highlights'}</span>
+                <span>{ui.includeHighlights}</span>
                 <input
                   type="checkbox"
                   checked={incHighlights}
@@ -471,7 +472,7 @@ export function ExportToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '包含便签注释与留言' : 'Include Sticky Notes'}</span>
+                <span>{ui.includeStickyNotes}</span>
                 <input
                   type="checkbox"
                   checked={incNotes}
@@ -493,20 +494,20 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '全球发票智能解析与汇率转换' : 'Invoice Parser'}
+              {ui.invoiceParser}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '统一结算目标币种' : 'Target Currency'}</label>
+              <label className="text-xs text-muted-foreground">{ui.targetCurrency}</label>
               <select
                 value={targetCurrency}
                 onChange={(e) => onChange('targetCurrency', e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-background"
               >
-                <option value="CNY">{isZh ? '人民币 (CNY ¥)' : 'Chinese Yuan (CNY ¥)'}</option>
-                <option value="USD">{isZh ? '美元 (USD $)' : 'US Dollar (USD $)'}</option>
-                <option value="EUR">{isZh ? '欧元 (EUR €)' : 'Euro (EUR €)'}</option>
-                <option value="GBP">{isZh ? '英镑 (GBP £)' : 'British Pound (GBP £)'}</option>
-                <option value="JPY">{isZh ? '日元 (JPY ¥)' : 'Japanese Yen (JPY ¥)'}</option>
+                <option value="CNY">{ui.chineseYuanCny}</option>
+                <option value="USD">{ui.usDollarUsd}</option>
+                <option value="EUR">{ui.euroEur}</option>
+                <option value="GBP">{ui.britishPoundGbp}</option>
+                <option value="JPY">{ui.japaneseYenJpy}</option>
               </select>
             </div>
           </div>
@@ -521,10 +522,10 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '网页全屏幻灯片放映模式' : 'Web Slide Show Presentation'}
+              {ui.webSlideShowPresentation}
             </label>
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-foreground">{isZh ? '演讲台主题配色' : 'Theme Accent Color'}</span>
+              <span className="font-medium text-foreground">{ui.themeAccentColor}</span>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -547,11 +548,11 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '打包为 ZIP 归档' : 'ZIP Compression'}
+              {ui.zipCompression}
             </label>
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span>{isZh ? '压缩等级' : 'Compression Level'}</span>
+                <span>{ui.compressionLevel}</span>
                 <span className="font-semibold text-primary">{compressionLevel}</span>
               </div>
               <input
@@ -580,41 +581,41 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'OCR 光学字符识别参数' : 'OCR Optical Character Recognition'}
+              {ui.ocrOpticalCharacterRecognition}
             </label>
 
             {/* OCR Language */}
             <div className="space-y-1.5">
-              <label className="text-xs text-foreground font-medium">{isZh ? '主要识别语言' : 'Primary Language'}</label>
+              <label className="text-xs text-foreground font-medium">{ui.primaryLanguage}</label>
               <select
                 value={language}
                 onChange={(e) => onChange('language', e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-background"
               >
-                <option value="chi_sim+eng">{isZh ? '简体中文 + 英文 (推荐)' : 'Simplified Chinese + English'}</option>
-                <option value="eng">{isZh ? '英语 (English)' : isJa ? '英語のみ' : 'English Only'}</option>
-                <option value="chi_tra+eng">{isZh ? '繁体中文 + 英文' : 'Traditional Chinese + English'}</option>
-                <option value="jpn+eng">{isZh ? '日语横排 + 英文 (日本語)' : isJa ? '日本語（横書き）＋英語' : 'Japanese (Horizontal) + English'}</option>
-                <option value="jpn_vert">{isZh ? '日语竖排 (日本語縦書き)' : isJa ? '日本語（縦書き）' : 'Japanese (Vertical)'}</option>
-                <option value="jpn+jpn_vert">{isZh ? '日语横排 + 竖排混合' : isJa ? '日本語（横書き・縦書き混在）' : 'Japanese (Horizontal + Vertical)'}</option>
-                <option value="kor+eng">{isZh ? '韩语 + 英文 (한국어)' : 'Korean + English'}</option>
-                <option value="fra">{isZh ? '法语 (Français)' : 'French'}</option>
-                <option value="deu">{isZh ? '德语 (Deutsch)' : 'German'}</option>
-                <option value="spa">{isZh ? '西班牙语 (Español)' : 'Spanish'}</option>
-                <option value="por">{isZh ? '葡萄牙语 (Português)' : 'Portuguese'}</option>
-                <option value="ara">{isZh ? '阿拉伯语 (العربية)' : 'Arabic'}</option>
+                <option value="chi_sim+eng">{ui.simplifiedChineseEnglish}</option>
+                <option value="eng">{isJa ? '英語のみ' : ui.englishOnly}</option>
+                <option value="chi_tra+eng">{ui.traditionalChineseEnglish}</option>
+                <option value="jpn+eng">{isJa ? '日本語（横書き）＋英語' : ui.japaneseHorizontalEnglish}</option>
+                <option value="jpn_vert">{isJa ? '日本語（縦書き）' : ui.japaneseVertical}</option>
+                <option value="jpn+jpn_vert">{isJa ? '日本語（横書き・縦書き混在）' : ui.japaneseHorizontalVertical}</option>
+                <option value="kor+eng">{ui.koreanEnglish}</option>
+                <option value="fra">{ui.french}</option>
+                <option value="deu">{ui.german}</option>
+                <option value="spa">{ui.spanish}</option>
+                <option value="por">{ui.portuguese}</option>
+                <option value="ara">{ui.arabic}</option>
               </select>
             </div>
 
             {/* Output format */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs text-foreground font-medium">{isZh ? '输出成果类型' : 'Output Format'}</label>
+              <label className="text-xs text-foreground font-medium">{ui.outputFormat}</label>
               <div className="grid grid-cols-2 gap-1.5 text-xs">
                 {[
-                  { id: 'searchable-pdf', label: isZh ? '双层可搜索 PDF' : 'Searchable PDF' },
-                  { id: 'text', label: isZh ? '纯文本 TXT' : 'Plain Text (.txt)' },
-                  { id: 'docx', label: isZh ? 'Word 文档 (.docx)' : 'Word (.docx)' },
-                  { id: 'json', label: isZh ? '坐标 JSON 数据' : 'JSON Data' },
+                  { id: 'searchable-pdf', label: ui.searchablePdf },
+                  { id: 'text', label: ui.plainTextTxt },
+                  { id: 'docx', label: ui.wordDocx },
+                  { id: 'json', label: ui.jsonData },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -634,11 +635,11 @@ export function ExportToolOptions({
 
             {/* Page scope */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs text-foreground font-medium">{isZh ? '识别页面范围' : 'Page Range'}</label>
+              <label className="text-xs text-foreground font-medium">{ui.pageRange3}</label>
               <div className="grid grid-cols-2 gap-1.5 text-xs">
                 {[
-                  { id: 'all', label: isZh ? '全部页面' : 'All Pages' },
-                  { id: 'custom', label: isZh ? '指定区间' : 'Custom Range' },
+                  { id: 'all', label: ui.allPages },
+                  { id: 'custom', label: ui.customRange },
                 ].map((s) => (
                   <button
                     key={s.id}
@@ -660,7 +661,7 @@ export function ExportToolOptions({
                     type="text"
                     value={customPages}
                     onChange={(e) => onChange('customPages', e.target.value)}
-                    placeholder={isZh ? '如 1-5, 8' : 'e.g. 1-5, 8'}
+                    placeholder={ui.eG1582}
                     className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                   />
                 </div>
@@ -670,7 +671,7 @@ export function ExportToolOptions({
             {/* Enhancements */}
             <div className="space-y-2 text-xs pt-1">
               <label className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer">
-                <span>{isZh ? '图像自动倾斜校正与降噪' : 'Auto-Deskew & Denoise'}</span>
+                <span>{ui.autoDeskewDenoise}</span>
                 <input
                   type="checkbox"
                   checked={deskew}
@@ -679,7 +680,7 @@ export function ExportToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer">
-                <span>{isZh ? '保持原始多栏段落排版版式' : 'Preserve Multi-Column Layout'}</span>
+                <span>{ui.preserveMultiColumnLayout}</span>
                 <input
                   type="checkbox"
                   checked={preserveLayout}
@@ -701,27 +702,27 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '提取内嵌附件参数' : 'Extract Attachments Settings'}
+              {ui.extractAttachmentsSettings}
             </label>
             <div className="space-y-2 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '附件提取范围' : 'Extraction Scope'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.extractionScope}</label>
                 <select
                   value={scope}
                   onChange={(e) => onChange('scope', e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value="all">{isZh ? '提取全部内嵌附件' : 'All Embedded Attachments'}</option>
-                  <option value="doc-only">{isZh ? '仅文档级附件' : 'Document-Level Files'}</option>
-                  <option value="annot-only">{isZh ? '仅页面批注附件' : 'Page Annotation Attachments'}</option>
+                  <option value="all">{ui.allEmbeddedAttachments}</option>
+                  <option value="doc-only">{ui.documentLevelFiles}</option>
+                  <option value="annot-only">{ui.pageAnnotationAttachments}</option>
                 </select>
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '导出打包格式' : 'Export Format'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.exportFormat2}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'zip', label: isZh ? 'ZIP 压缩包 (.zip)' : 'ZIP Archive (.zip)' },
-                    { id: 'manifest', label: isZh ? '附件清单 (.json)' : 'Manifest (.json)' },
+                    { id: 'zip', label: ui.zipArchiveZip },
+                    { id: 'manifest', label: ui.manifestJson },
                   ].map((f) => (
                     <button
                       key={f.id}
@@ -751,30 +752,30 @@ export function ExportToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'PDF 元数据与文档信息' : 'Document Metadata & Properties'}
+              {ui.documentMetadataProperties}
             </label>
             <div className="space-y-2 text-xs">
               <div className="p-3 rounded-lg bg-muted/40 border border-border/50 space-y-1.5 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">{isZh ? '总页数:' : 'Pages:'}</span>
-                  <span className="font-semibold text-foreground">{totalPages} {isZh ? '页' : 'pages'}</span>
+                  <span className="text-muted-foreground">{ui.pages}</span>
+                  <span className="font-semibold text-foreground">{totalPages} {ui.pages2}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">{isZh ? '安全加密状态:' : 'Encryption:'}</span>
-                  <span className="font-semibold text-foreground">{isZh ? '未加密 / 正常' : 'None / Normal'}</span>
+                  <span className="text-muted-foreground">{ui.encryption}</span>
+                  <span className="font-semibold text-foreground">{ui.noneNormal}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">{isZh ? '快速 Web 查看 (线性化):' : 'Fast Web View:'}</span>
-                  <span className="font-semibold text-foreground">{isZh ? '已优化' : 'Supported'}</span>
+                  <span className="text-muted-foreground">{ui.fastWebView}</span>
+                  <span className="font-semibold text-foreground">{ui.supported}</span>
                 </div>
               </div>
 
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '导出报告格式' : 'Export Report Format'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.exportReportFormat}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { id: 'json', label: 'JSON' },
-                    { id: 'txt', label: isZh ? '纯文本 TXT' : 'Plain Text' },
+                    { id: 'txt', label: ui.plainText },
                   ].map((ef) => (
                     <button
                       key={ef.id}

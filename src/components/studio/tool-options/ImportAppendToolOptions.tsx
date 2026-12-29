@@ -9,6 +9,7 @@ import {
   Image,
   Palette,
 } from 'lucide-react';
+import { getStudioText } from '@/config/studio-text';
 
 interface ImportAppendToolOptionsProps {
   toolId: string;
@@ -24,7 +25,7 @@ export function ImportAppendToolOptions({
   locale = 'en',
 }: ImportAppendToolOptionsProps) {
   const validLocale = (locale as string) || 'en';
-  const isZh = validLocale.toLowerCase().startsWith('zh');
+  const ui = getStudioText(validLocale).append;
 
   switch (toolId) {
     case 'markdown-to-pdf': {
@@ -37,11 +38,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'Markdown 转 PDF 排版参数' : 'Markdown to PDF Settings'}
+              {ui.markdownToPdfSettings}
             </label>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '纸张规格' : 'Page Size'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.pageSize}</label>
                 <select
                   value={pageSize}
                   onChange={(e) => onChange('pageSize', e.target.value)}
@@ -52,21 +53,21 @@ export function ImportAppendToolOptions({
                 </select>
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '排版主题' : 'Theme'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.theme}</label>
                 <select
                   value={theme}
                   onChange={(e) => onChange('theme', e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value="github">{isZh ? 'GitHub 风格' : 'GitHub Style'}</option>
-                  <option value="light">{isZh ? '极简白 (Minimal)' : 'Minimal Light'}</option>
-                  <option value="dark">{isZh ? '暗夜黑 (Dark)' : 'Midnight Dark'}</option>
+                  <option value="github">{ui.githubStyle}</option>
+                  <option value="light">{ui.minimalLight}</option>
+                  <option value="dark">{ui.midnightDark}</option>
                 </select>
               </div>
             </div>
             <div className="space-y-2 pt-2 text-xs">
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '启用 GitHub Flavored 语法 (表格/任务列表)' : 'GFM Flavor'}</span>
+                <span>{ui.gfmFlavor}</span>
                 <input
                   type="checkbox"
                   checked={gfm}
@@ -75,7 +76,7 @@ export function ImportAppendToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '代码块多语言彩色高亮' : 'Code Syntax Highlighting'}</span>
+                <span>{ui.codeSyntaxHighlighting}</span>
                 <input
                   type="checkbox"
                   checked={syntaxHighlight}
@@ -99,11 +100,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'JSON 结构体转 PDF 参数' : 'JSON to PDF Settings'}
+              {ui.jsonToPdfSettings}
             </label>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '字号 (pt)' : 'Font Size'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.fontSize}</label>
                 <input
                   type="number"
                   min="8"
@@ -114,19 +115,19 @@ export function ImportAppendToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '缩进空格数' : 'Indent Spaces'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.indentSpaces}</label>
                 <select
                   value={indentSpaces}
                   onChange={(e) => onChange('indentSpaces', parseInt(e.target.value) || 2)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value={2}>{isZh ? '2 空格' : '2 Spaces'}</option>
-                  <option value={4}>{isZh ? '4 空格' : '4 Spaces'}</option>
+                  <option value={2}>{ui.n2Spaces}</option>
+                  <option value={4}>{ui.n4Spaces}</option>
                 </select>
               </div>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs">
-              <span>{isZh ? '在左侧显示行号' : 'Show Line Numbers'}</span>
+              <span>{ui.showLineNumbers}</span>
               <input
                 type="checkbox"
                 checked={showLineNumbers}
@@ -148,11 +149,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '纯文本 TXT 排版参数' : 'Text to PDF Settings'}
+              {ui.textToPdfSettings}
             </label>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '字号 (pt)' : 'Font Size'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.fontSize}</label>
                 <input
                   type="number"
                   min="9"
@@ -163,15 +164,15 @@ export function ImportAppendToolOptions({
                 />
               </div>
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '行间距倍率' : 'Line Height'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.lineHeight}</label>
                 <select
                   value={lineHeight}
                   onChange={(e) => onChange('lineHeight', parseFloat(e.target.value) || 1.5)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 >
-                  <option value={1.2}>{isZh ? '1.2 倍紧凑' : '1.2x Compact'}</option>
-                  <option value={1.5}>{isZh ? '1.5 倍标准' : '1.5x Normal'}</option>
-                  <option value={1.8}>{isZh ? '1.8 倍宽松' : '1.8x Relaxed'}</option>
+                  <option value={1.2}>{ui.n12xCompact}</option>
+                  <option value={1.5}>{ui.n15xNormal}</option>
+                  <option value={1.8}>{ui.n18xRelaxed}</option>
                 </select>
               </div>
             </div>
@@ -188,11 +189,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '电子邮件 EML 转 PDF 参数' : 'Email to PDF Settings'}
+              {ui.emailToPdfSettings}
             </label>
             <div className="space-y-2 text-xs">
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '在表头包含抄送 (CC) 与密送 (BCC)' : 'Include CC & BCC Headers'}</span>
+                <span>{ui.includeCcBccHeaders}</span>
                 <input
                   type="checkbox"
                   checked={includeCcBcc}
@@ -201,7 +202,7 @@ export function ImportAppendToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '列出邮件附件清单明细' : 'List Attachments Table'}</span>
+                <span>{ui.listAttachmentsTable}</span>
                 <input
                   type="checkbox"
                   checked={includeAttachments}
@@ -223,11 +224,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '漫画归档 CBZ 转 PDF' : 'CBZ to PDF Settings'}
+              {ui.cbzToPdfSettings}
             </label>
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span>{isZh ? '图片压缩画质' : 'Image Quality'}</span>
+                <span>{ui.imageQuality}</span>
                 <span className="font-semibold text-primary">{Math.round(quality * 100)}%</span>
               </div>
               <input
@@ -241,7 +242,7 @@ export function ImportAppendToolOptions({
               />
             </div>
             <div className="pt-2 flex items-center justify-between text-xs">
-              <span>{isZh ? '保持原始漫画页面纵横比' : 'Maintain Aspect Ratio'}</span>
+              <span>{ui.maintainAspectRatio}</span>
               <input
                 type="checkbox"
                 checked={maintainAspectRatio}
@@ -261,17 +262,17 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'DJVU 古籍扫描转 PDF' : 'DJVU to PDF Settings'}
+              {ui.djvuToPdfSettings}
             </label>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{isZh ? '解码清晰度 (DPI)' : 'DPI'}</label>
+              <label className="text-xs text-muted-foreground">{ui.dpi}</label>
               <select
                 value={dpi}
                 onChange={(e) => onChange('dpi', parseInt(e.target.value) || 150)}
                 className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-background"
               >
-                <option value={150}>{isZh ? '150 DPI (标准平衡)' : '150 DPI (Balanced)'}</option>
-                <option value={300}>{isZh ? '300 DPI (高清字迹)' : '300 DPI (Sharp)'}</option>
+                <option value={150}>{ui.n150DpiBalanced}</option>
+                <option value={300}>{ui.n300DpiSharp}</option>
               </select>
             </div>
           </div>
@@ -288,11 +289,11 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? 'Photoshop PSD 转 PDF' : 'PSD to PDF Settings'}
+              {ui.psdToPdfSettings}
             </label>
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span>{isZh ? '页边距留白' : 'Margin'}</span>
+                <span>{ui.margin}</span>
                 <span className="font-semibold text-primary">{margin} pt</span>
               </div>
               <input
@@ -306,7 +307,7 @@ export function ImportAppendToolOptions({
             </div>
             <div className="space-y-2 pt-2 text-xs">
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '画板内容居中对齐' : 'Center Image'}</span>
+                <span>{ui.centerImage}</span>
                 <input
                   type="checkbox"
                   checked={centerImage}
@@ -315,7 +316,7 @@ export function ImportAppendToolOptions({
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>{isZh ? '自动缩放适应纸张大小' : 'Scale to Fit'}</span>
+                <span>{ui.scaleToFit}</span>
                 <input
                   type="checkbox"
                   checked={scaleToFit}
@@ -338,15 +339,15 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '添加附件嵌入参数' : 'Add Attachments Settings'}
+              {ui.addAttachmentsSettings}
             </label>
             <div className="space-y-2 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '嵌入层级' : 'Attachment Level'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.attachmentLevel}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'document', label: isZh ? '整篇文档级附件' : 'Document-Level' },
-                    { id: 'page', label: isZh ? '特定页面关联附件' : 'Page-Level' },
+                    { id: 'document', label: ui.documentLevel },
+                    { id: 'page', label: ui.pageLevel },
                   ].map((l) => (
                     <button
                       key={l.id}
@@ -366,7 +367,7 @@ export function ImportAppendToolOptions({
 
               {attachmentLevel === 'page' && (
                 <div>
-                  <label className="text-muted-foreground block mb-1">{isZh ? '绑定目标页码' : 'Target Page Number'}</label>
+                  <label className="text-muted-foreground block mb-1">{ui.targetPageNumber}</label>
                   <input
                     type="number"
                     min="1"
@@ -378,12 +379,12 @@ export function ImportAppendToolOptions({
               )}
 
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '附件说明备注 (可选)' : 'Description (Optional)'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.descriptionOptional}</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => onChange('description', e.target.value)}
-                  placeholder={isZh ? '如 附件证明资料、原始数据表' : 'e.g. Supporting documents, raw spreadsheet'}
+                  placeholder={ui.eGSupportingDocumentsRawSpreadsheet}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-background"
                 />
               </div>
@@ -401,15 +402,15 @@ export function ImportAppendToolOptions({
         <div className="space-y-4">
           <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              {isZh ? '管理与编辑附件选项' : 'Manage Attachments Settings'}
+              {ui.manageAttachmentsSettings}
             </label>
             <div className="space-y-2 text-xs">
               <div>
-                <label className="text-muted-foreground block mb-1">{isZh ? '操作类型' : 'Action Type'}</label>
+                <label className="text-muted-foreground block mb-1">{ui.actionType}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'view-delete', label: isZh ? '查看并按需删除' : 'View & Delete' },
-                    { id: 'purge-all', label: isZh ? '一键清空全部附件' : 'Purge All' },
+                    { id: 'view-delete', label: ui.viewDelete },
+                    { id: 'purge-all', label: ui.purgeAll },
                   ].map((a) => (
                     <button
                       key={a.id}
@@ -432,7 +433,7 @@ export function ImportAppendToolOptions({
 
               {action === 'view-delete' && (
                 <label className="flex items-center justify-between p-2 rounded-lg border border-border/50 hover:bg-muted/40 cursor-pointer pt-1">
-                  <span>{isZh ? '彻底抹除所有已内嵌附件' : 'Purge All Embedded Attachments'}</span>
+                  <span>{ui.purgeAllEmbeddedAttachments}</span>
                   <input
                     type="checkbox"
                     checked={removeAll}
